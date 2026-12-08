@@ -1,0 +1,20 @@
+{
+    "name": "oh-my-aseprite",
+    "displayName": "Oh My Aseprite",
+    "description": "Useful aseprite utilities",
+    "version": "1.0.0",
+    "author": {
+        "name": "PUM4CH3N"
+    },
+    "categories": [
+        "Scripts",
+        "Palettes"
+    ],
+    "contributes": {
+        "scripts": [
+            {
+                "path": "./normal_palette_generator.lua"
+            }
+        ]
+    }
+}
