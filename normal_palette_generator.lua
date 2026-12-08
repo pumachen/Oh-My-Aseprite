@@ -13,7 +13,7 @@
 --   aseprite -b --script-param radial=6 --script-param angular=12 \
 --     --script-param size=256 --script-param out=normal_wheel.png \
 --     [--script-param palette_out=normal_wheel.gpl] \
---     --script normal-palette-generator/normal_palette_generator.lua
+--     --script normal_palette_generator.lua
 
 local TWO_PI = math.pi * 2.0
 local atan2 = math.atan2 or math.atan

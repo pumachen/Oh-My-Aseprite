@@ -1,0 +1,62 @@
+name: Aseprite extension
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  EXTENSION_FILE: oh-my-aseprite.aseprite-extension
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify tag matches extension version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(jq -er '.version' package.json)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
+            exit 1
+          fi
+      - name: Build extension
+        shell: bash
+        run: |
+          python3 -m zipfile -c "$RUNNER_TEMP/$EXTENSION_FILE" package.json normal_palette_generator.lua
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: oh-my-aseprite
+          path: ${{ runner.temp }}/${{ env.EXTENSION_FILE }}
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: oh-my-aseprite
+          path: ${{ runner.temp }}/extension
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/extension/$EXTENSION_FILE" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Oh My Aseprite $GITHUB_REF_NAME" --generate-notes
